@@ -1,0 +1,64 @@
+# Start everything with:  docker compose up --build
+#   App (frontend): http://localhost:5173
+#   API (backend):  http://localhost:8080/api/health
+# Every value below has a working default; override any of them in a .env
+# file (see .env.example).
+name: theatre-booking
+
+services:
+  db:
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_USER: ${POSTGRES_USER:-theatre}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-theatre}
+      POSTGRES_DB: ${POSTGRES_DB:-theatre}
+    ports:
+      - "${DB_PORT:-5433}:5432"
+    volumes:
+      - db-data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U $${POSTGRES_USER} -d $${POSTGRES_DB}"]
+      interval: 2s
+      timeout: 3s
+      retries: 30
+
+  backend:
+    build: ./backend
+    environment:
+      DATABASE_URL: postgres://${POSTGRES_USER:-theatre}:${POSTGRES_PASSWORD:-theatre}@db:5432/${POSTGRES_DB:-theatre}?sslmode=disable
+      PORT: "8080"
+      ALLOWED_ORIGIN: "*"
+      HOLD_DURATION_SECONDS: ${HOLD_DURATION_SECONDS:-300}
+      SEED_DATA: "true"
+      APP_TIMEZONE: ${APP_TIMEZONE:-Asia/Kolkata}
+    ports:
+      - "${BACKEND_PORT:-8080}:8080"
+    depends_on:
+      db:
+        condition: service_healthy   # migrations run only once Postgres accepts connections
+    restart: unless-stopped
+
+  frontend:
+    build: ./frontend
+    ports:
+      - "${FRONTEND_PORT:-5173}:80"   # nginx serves the built app and proxies /api to the backend
+    depends_on:
+      - backend
+    restart: unless-stopped
+
+  # Not started by `docker compose up`. Runs the Go tests against the db:
+  #   docker compose --profile test run --rm backend-tests
+  backend-tests:
+    profiles: ["test"]
+    build:
+      context: ./backend
+      target: build
+    environment:
+      TEST_DATABASE_URL: postgres://${POSTGRES_USER:-theatre}:${POSTGRES_PASSWORD:-theatre}@db:5432/${POSTGRES_DB:-theatre}?sslmode=disable
+    command: ["go", "test", "-count=1", "-v", "./..."]
+    depends_on:
+      db:
+        condition: service_healthy
+
+volumes:
+  db-data:
