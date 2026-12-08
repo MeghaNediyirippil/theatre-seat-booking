@@ -51,7 +51,7 @@ export default function Home() {
           </h1>
           <p className="hero-sub">Pick a theatre, choose a show and grab your seats on the live seat map.</p>
         </div>
-        {movies.length > 0 && <PosterMarquee movies={movies} />}
+        {movies.length > 0 && <PosterMuvio movies={movies} />}
       </section>
 
       <div className="theatre-tabs" role="tablist">
@@ -108,13 +108,13 @@ export default function Home() {
 
 // An endless, slowly scrolling strip of posters. The list is rendered twice
 // so the CSS animation can loop without a visible jump.
-function PosterMarquee({ movies }) {
+function PosterMuvio({ movies }) {
   const strip = movies.length < 6 ? [...movies, ...movies, ...movies] : movies
   return (
-    <div className="marquee" aria-hidden>
-      <div className="marquee-track">
+    <div className="muvio" aria-hidden>
+      <div className="muvio-track">
         {[...strip, ...strip].map((m, i) => (
-          <Poster key={i} title={m.movie_name} url={m.poster_url} size="sm" className="marquee-poster" />
+          <Poster key={i} title={m.movie_name} url={m.poster_url} size="sm" className="muvio-poster" />
         ))}
       </div>
     </div>

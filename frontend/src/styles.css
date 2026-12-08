@@ -185,12 +185,12 @@ a:hover { color: var(--accent-strong); }
 }
 @keyframes shimmer { to { background-position: -250% 0; } }
 .hero-sub { color: var(--muted); max-width: 460px; animation: rise 0.8s var(--ease-out) 0.25s both; }
-.marquee { position: relative; z-index: 1; margin: 1.6rem -2.2rem 0; overflow: hidden; mask-image: linear-gradient(90deg, transparent, #000 8%, #000 92%, transparent); -webkit-mask-image: linear-gradient(90deg, transparent, #000 8%, #000 92%, transparent); }
-.marquee-track { display: flex; gap: 1rem; width: max-content; padding: 0.5rem 0 0.75rem; animation: scroll-x 40s linear infinite; }
-.marquee:hover .marquee-track { animation-play-state: paused; }
+.muvio { position: relative; z-index: 1; margin: 1.6rem -2.2rem 0; overflow: hidden; mask-image: linear-gradient(90deg, transparent, #000 8%, #000 92%, transparent); -webkit-mask-image: linear-gradient(90deg, transparent, #000 8%, #000 92%, transparent); }
+.muvio-track { display: flex; gap: 1rem; width: max-content; padding: 0.5rem 0 0.75rem; animation: scroll-x 40s linear infinite; }
+.muvio:hover .muvio-track { animation-play-state: paused; }
 @keyframes scroll-x { to { transform: translateX(-50%); } }
-.marquee-poster { transition: transform 0.4s var(--ease-out), box-shadow 0.4s; }
-.marquee-poster:hover { transform: translateY(-6px) rotate(-1.5deg); box-shadow: 0 12px 30px var(--accent-glow); }
+.muvio-poster { transition: transform 0.4s var(--ease-out), box-shadow 0.4s; }
+.muvio-poster:hover { transform: translateY(-6px) rotate(-1.5deg); box-shadow: 0 12px 30px var(--accent-glow); }
 
 /* ---------- home: theatres & shows ---------- */
 .theatre-tabs { display: grid; grid-template-columns: repeat(auto-fit, minmax(250px, 1fr)); gap: 0.9rem; }
@@ -442,7 +442,7 @@ input[aria-invalid='true'] { border-color: var(--danger); animation: shake 0.35s
 
   .hero { padding: 1.6rem 1.1rem 1rem; border-radius: 18px; }
   .hero-kicker span { font-size: 0.66rem; padding: 0.2rem 0.55rem; }
-  .marquee { margin: 1.1rem -1.1rem 0; }
+  .muvio { margin: 1.1rem -1.1rem 0; }
   .poster-sm { width: 92px; font-size: 12px; }
   .section-title { margin-top: 1.8rem; }
 
@@ -501,7 +501,7 @@ input[aria-invalid='true'] { border-color: var(--danger); animation: shake 0.35s
 /* Respect users who ask the OS for less motion. */
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation-duration: 0.01ms !important; animation-iteration-count: 1 !important; transition-duration: 0.01ms !important; }
-  .marquee-track { animation: none; }
+  .muvio-track { animation: none; }
 }
 
 /* Sticky selection bar polish: centre the hint, shorter button label on phones. */
