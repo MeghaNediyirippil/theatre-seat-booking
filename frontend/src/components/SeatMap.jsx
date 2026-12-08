@@ -13,8 +13,8 @@ export default function SeatMap({ rows, selected, flash, disabled, onToggle }) {
           <span>SCREEN</span>
         </div>
 
-        {rows.map((row) => (
-          <div className="seat-row" key={row.label}>
+        {rows.map((row, rowIndex) => (
+          <div className="seat-row" key={row.label} style={{ "--i": rowIndex }}>
             <span className="row-label">{row.label}</span>
             {row.seats.map((seat) => {
               const isSelected = selected.has(seat.id)

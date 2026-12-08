@@ -4,6 +4,7 @@ import { api } from '../api.js'
 import { fmtDateTime, lastPhone, seatList } from '../format.js'
 import { ErrorState, Spinner, StatusBadge } from '../components/common.jsx'
 import { useToast } from '../components/Toast.jsx'
+import Poster from '../components/Poster.jsx'
 
 // Step 3: the seats are held; the user enters name + phone and confirms
 // before the countdown runs out. The URL holds the booking id, so a page
@@ -154,8 +155,13 @@ function BookingSummary({ booking }) {
   const { show } = booking
   return (
     <div className="card">
-      <p className="eyebrow">{show.theatre_name}</p>
-      <h2 className="summary-title">{show.movie_name}</h2>
+      <div className="summary-head">
+        <Poster title={show.movie_name} url={show.poster_url} size="thumb" />
+        <div>
+          <p className="eyebrow">{show.theatre_name}</p>
+          <h2 className="summary-title">{show.movie_name}</h2>
+        </div>
+      </div>
       <dl className="details">
         <dt>When</dt>
         <dd>{fmtDateTime(show.starts_at)}</dd>
@@ -183,9 +189,11 @@ function Ticket({ booking }) {
     <div className="ticket-wrap">
       <div className="ticket">
         <div className="ticket-top">
-          <span className="ticket-check">✓</span>
+          <Poster title={booking.show.movie_name} url={booking.show.poster_url} size="thumb" />
           <div>
-            <p className="eyebrow">Booking confirmed</p>
+            <p className="eyebrow">
+              <span className="ticket-check">✓</span> Booking confirmed
+            </p>
             <h2>{booking.show.movie_name}</h2>
           </div>
         </div>

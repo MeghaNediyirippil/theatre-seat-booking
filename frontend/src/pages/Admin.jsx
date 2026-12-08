@@ -4,6 +4,7 @@ import { api } from '../api.js'
 import { fmtDateTime, fmtDuration, fmtTime } from '../format.js'
 import { ErrorState, Spinner } from '../components/common.jsx'
 import { useToast } from '../components/Toast.jsx'
+import Poster from '../components/Poster.jsx'
 
 // Admin screen (open page, no login, as allowed by the brief): create shows
 // for a theatre and see how each show is selling.
@@ -14,7 +15,7 @@ export default function Admin() {
   const [shows, setShows] = useState(null)
   const [error, setError] = useState('')
 
-  const [form, setForm] = useState({ movie: '', date: todayISO(), time: '19:00', duration: 150 })
+  const [form, setForm] = useState({ movie: '', date: todayISO(), time: '19:00', duration: 150, poster: '' })
   const [formError, setFormError] = useState('')
   const [saving, setSaving] = useState(false)
 
@@ -55,9 +56,10 @@ export default function Admin() {
         movie_name: form.movie,
         starts_at: startsAt.toISOString(),
         duration_minutes: Number(form.duration),
+        poster_url: form.poster.trim(),
       })
       toast(`Added "${show.movie_name}" on ${fmtDateTime(show.starts_at)}.`, 'success')
-      setForm((f) => ({ ...f, movie: '' }))
+      setForm((f) => ({ ...f, movie: '', poster: '' }))
       loadShows()
     } catch (err) {
       const clash = err.details?.conflicting_show
@@ -98,7 +100,7 @@ export default function Admin() {
           <h3>Add a show</h3>
           <label className="field">
             <span>Movie name</span>
-            <input value={form.movie} onChange={set('movie')} maxLength={200} placeholder="e.g. Paper Kites" />
+            <input value={form.movie} onChange={set('movie')} maxLength={200} placeholder="e.g. Thudarum" />
           </label>
           <div className="field-row">
             <label className="field">
@@ -114,6 +116,22 @@ export default function Admin() {
             <span>Duration (minutes)</span>
             <input type="number" min={30} max={300} step={5} value={form.duration} onChange={set('duration')} />
           </label>
+          <label className="field">
+            <span>Poster image URL (optional)</span>
+            <input
+              value={form.poster}
+              onChange={set('poster')}
+              maxLength={1000}
+              placeholder="https://… or /posters/movie.jpg"
+            />
+            <small className="muted">Leave empty to reuse this movie's existing poster.</small>
+          </label>
+          {form.movie.trim() && (
+            <div className="poster-preview">
+              <Poster title={form.movie.trim()} url={form.poster.trim() || null} size="thumb" />
+              <span className="muted small">Preview</span>
+            </div>
+          )}
           <p className="hint">
             Times are in your local timezone. Shows in the same theatre cannot overlap (one screen).
           </p>
@@ -150,7 +168,10 @@ export default function Admin() {
                         <div className="muted small">{fmtDuration(s.duration_minutes)}</div>
                       </td>
                       <td>
-                        <Link to={`/shows/${s.id}`}>{s.movie_name}</Link>
+                        <Link to={`/shows/${s.id}`} className="table-movie">
+                          <Poster title={s.movie_name} url={s.poster_url} size="mini" />
+                          {s.movie_name}
+                        </Link>
                       </td>
                       <td className="num">{s.booked_seats}</td>
                       <td className="num">{s.held_seats}</td>

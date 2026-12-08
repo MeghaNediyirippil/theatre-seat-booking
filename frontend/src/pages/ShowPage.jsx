@@ -4,6 +4,7 @@ import { api } from '../api.js'
 import { fmtDateTime, fmtDuration } from '../format.js'
 import { ErrorState, Spinner } from '../components/common.jsx'
 import SeatMap from '../components/SeatMap.jsx'
+import Poster from '../components/Poster.jsx'
 import { useToast } from '../components/Toast.jsx'
 
 const MAX_SEATS = 10
@@ -125,11 +126,15 @@ export default function ShowPage() {
       </Link>
 
       <div className="show-header">
-        <div>
-          <h1>{show.movie_name}</h1>
-          <p className="muted">
-            {theatre.name} · {theatre.location}
-          </p>
+        <div className="show-header-main">
+          <Poster title={show.movie_name} url={show.poster_url} size="md" className="poster-tilt" />
+          <div>
+            <p className="eyebrow">Malayalam · Now showing</p>
+            <h1>{show.movie_name}</h1>
+            <p className="muted">
+              {theatre.name} · {theatre.location}
+            </p>
+          </div>
         </div>
         <div className="show-header-meta">
           <span className="pill">{fmtDateTime(show.starts_at)}</span>

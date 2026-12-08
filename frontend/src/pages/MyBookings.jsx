@@ -4,6 +4,7 @@ import { api } from '../api.js'
 import { fmtDateTime, lastPhone, seatList } from '../format.js'
 import { ConfirmDialog, Spinner, StatusBadge } from '../components/common.jsx'
 import { useToast } from '../components/Toast.jsx'
+import Poster from '../components/Poster.jsx'
 
 // Look up bookings by phone number and cancel them.
 export default function MyBookings() {
@@ -133,7 +134,8 @@ function BookingCard({ booking, onCancel }) {
   const { show } = booking
   const started = new Date(show.starts_at) <= Date.now()
   return (
-    <div className={`card booking-card ${booking.status === 'CANCELLED' ? 'is-cancelled' : ''}`}>
+    <div className={`card booking-card stagger ${booking.status === 'CANCELLED' ? 'is-cancelled' : ''}`}>
+      <Poster title={show.movie_name} url={show.poster_url} size="thumb" />
       <div className="booking-main">
         <div className="booking-head">
           <h3>{show.movie_name}</h3>
