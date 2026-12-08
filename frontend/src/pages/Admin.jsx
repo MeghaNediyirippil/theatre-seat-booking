@@ -8,7 +8,7 @@ import Poster from '../components/Poster.jsx'
 
 // Admin screen (open page, no login, as allowed by the brief): create shows
 // for a theatre and see how each show is selling.
-export default function Admin() {
+export default function Admin({ onLock }) {
   const toast = useToast()
   const [theatres, setTheatres] = useState(null)
   const [theatreId, setTheatreId] = useState(null)
@@ -83,16 +83,23 @@ export default function Admin() {
           <p className="eyebrow">Admin</p>
           <h1>Manage shows</h1>
         </div>
-        <label className="field inline">
-          <span>Theatre</span>
-          <select value={theatreId ?? ''} onChange={(e) => setTheatreId(Number(e.target.value))}>
-            {theatres.map((t) => (
-              <option key={t.id} value={t.id}>
-                {t.name} ({t.rows} rows × {t.seats_per_row})
-              </option>
-            ))}
-          </select>
-        </label>
+        <div className="page-head-actions">
+          <label className="field inline">
+            <span>Theatre</span>
+            <select value={theatreId ?? ''} onChange={(e) => setTheatreId(Number(e.target.value))}>
+              {theatres.map((t) => (
+                <option key={t.id} value={t.id}>
+                  {t.name} ({t.rows} rows × {t.seats_per_row})
+                </option>
+              ))}
+            </select>
+          </label>
+          {onLock && (
+            <button className="btn btn-secondary" onClick={onLock} title="Lock the admin area">
+              🔒 Lock
+            </button>
+          )}
+        </div>
       </div>
 
       <div className="admin-grid">

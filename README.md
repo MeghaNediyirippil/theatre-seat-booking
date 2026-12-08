@@ -22,7 +22,7 @@ That is the only command. Postgres starts first. The backend waits for its healt
 | What | URL |
 |---|---|
 | **App** | http://localhost:5173 |
-| **Admin screen** | http://localhost:5173/admin (open page, no login) |
+| **Admin screen** | http://localhost:5173/admin. Enter demo PIN **`1234`** |
 | **API** | http://localhost:8080/api (e.g. http://localhost:8080/api/theatres) |
 | **Health check** | http://localhost:8080/api/health |
 | PostgreSQL | `localhost:5433`, user/password/db `theatre` |
@@ -52,7 +52,7 @@ Every film shows a generated poster (title artwork in the theme colours) by defa
 1. **Book:** open the app → pick a theatre → pick a show → click seats → *Continue to checkout* → enter name and phone → *Confirm*.
 2. **My bookings:** use the phone number you booked with, or the demo number **`9876543210`**.
 3. **Cancel:** on *My bookings*, *Cancel booking*. The seats become free again at once.
-4. **Admin:** `/admin` → pick a theatre → add a show. Try one that overlaps an existing show to see the rejection.
+4. **Admin:** `/admin` → enter PIN `1234` → pick a theatre → add a show. Try one that overlaps an existing show to see the rejection.
 5. **Concurrency:** open the same show in two browser windows and pick the same seat in both. Click *Continue* in one, then in the other. The second gets a clear "seat just taken" message and the seat is highlighted. Seat maps also refresh every 5 seconds.
 6. **Hold expiry:** to see expiry without waiting 5 minutes, start with `HOLD_DURATION_SECONDS=30 docker compose up --build`.
 

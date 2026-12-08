@@ -4,6 +4,7 @@ import ShowPage from './pages/ShowPage.jsx'
 import Checkout from './pages/Checkout.jsx'
 import MyBookings from './pages/MyBookings.jsx'
 import Admin from './pages/Admin.jsx'
+import AdminGate from './components/AdminGate.jsx'
 
 export default function App() {
   const location = useLocation()
@@ -37,7 +38,7 @@ export default function App() {
           <Route path="/shows/:showId" element={<ShowPage />} />
           <Route path="/checkout/:bookingId" element={<Checkout />} />
           <Route path="/my-bookings" element={<MyBookings />} />
-          <Route path="/admin" element={<Admin />} />
+          <Route path="/admin" element={<AdminGate>{(lock) => <Admin onLock={lock} />}</AdminGate>} />
           <Route
             path="*"
             element={

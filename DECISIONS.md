@@ -17,6 +17,7 @@ This file covers (a) questions and assumptions, (b) the database schema, (c) edg
 | If a hold has expired but nobody took the seats yet, may the user still confirm? | **No, an expired hold is expired.** The rule is simple and predictable. The UI sends the user back to the seat map, where the seats are usually still free. |
 | Must the seat map update live? | Polling every 5 seconds was judged enough. Holds and the server-side checks make correctness independent of how fresh the map is. |
 | Time zones? | All times are stored as `TIMESTAMPTZ` (an absolute instant) and shown in the **browser's local time**. The admin enters local time and the browser converts it to UTC. Seed times use `Asia/Kolkata` (configurable). |
+| How should Admin be protected, given "no authentication"? | A **4-digit PIN screen** (demo PIN `1234`) in front of the Admin page, so customers don't open it by accident. It is a UI gate only, not security: the PIN is in the frontend bundle and the admin API is open, as the brief allows. Real protection would be a login with a server-checked session. |
 | Can the admin edit or delete shows, or create theatres? | Not in scope. Theatres and layouts come from seed data, and the admin only creates shows. A booked show cannot simply be deleted without a refund/notification story, which is out of scope. |
 | Should holds show as "taken" to other users? | **Yes.** Held seats are drawn differently ("on hold") and cannot be selected. Otherwise users would keep picking seats that fail at checkout. |
 
