@@ -41,7 +41,13 @@ You can also copy `.env.example` to `.env` and edit it. All settings have workin
 
 ## Try it
 
-The seed data has **3 theatres with different layouts** (10×10, 8×14, 6×8) and shows for today and the next 3 days. The first show at each theatre already has some booked seats.
+The seed data has **3 Kerala theatres with different layouts** (10×10, 8×14, 6×8) showing new-release Malayalam films, for today and the next 3 days. The first show at each theatre already has some booked seats.
+
+> Seed data is only inserted into an empty database. If you ran an older version before, reset it once with `docker compose down -v`.
+
+### Movie posters
+
+Every film shows a generated poster (title artwork in the theme colours) by default. To use real posters, drop images into [`frontend/public/posters/`](frontend/public/posters/README.md) using the file names listed there (e.g. `thudarum.jpg`), then run `docker compose up --build`. For shows created in Admin you can also paste any poster image URL. Later shows of the same movie reuse it automatically.
 
 1. **Book:** open the app → pick a theatre → pick a show → click seats → *Continue to checkout* → enter name and phone → *Confirm*.
 2. **My bookings:** use the phone number you booked with, or the demo number **`9876543210`**.
@@ -89,7 +95,7 @@ All responses are JSON. Errors always look like:
 | `GET /api/theatres` | List theatres with layout and upcoming show count | 200 |
 | `GET /api/theatres/{id}` | One theatre | 200 |
 | `GET /api/theatres/{id}/shows[?include_past=true]` | Shows with live seat counts | 200 |
-| `POST /api/theatres/{id}/shows` | **Admin:** create show `{movie_name, starts_at (RFC 3339), duration_minutes}` | 201 |
+| `POST /api/theatres/{id}/shows` | **Admin:** create show `{movie_name, starts_at (RFC 3339), duration_minutes, poster_url?}` | 201 |
 | `GET /api/shows/{id}` | Seat map: every seat with `available` / `held` / `booked` | 200 |
 | `POST /api/shows/{id}/holds` | Hold seats for 5 min `{seat_ids: [..]}` → booking in `HELD` state | 201 |
 | `GET /api/bookings/{id}` | One booking (status, seats, hold expiry) | 200 |
