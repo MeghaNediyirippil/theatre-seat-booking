@@ -7,7 +7,8 @@ export default function SeatMap({ rows, selected, flash, disabled, onToggle }) {
 
   return (
     <div className="seatmap-scroll">
-      <div className="seatmap">
+      {/* --cols lets the CSS size each seat so the widest row fits the screen */}
+      <div className="seatmap" style={{ '--cols': maxSeats }}>
         <div className="screen">
           <div className="screen-curve" />
           <span>SCREEN</span>

@@ -243,33 +243,42 @@ a:hover { color: var(--accent-strong); }
 .chip-static { cursor: default; }
 
 /* seat map */
-.seatmap-card { padding: 1.75rem 1rem 1.5rem; }
-.seatmap-scroll { overflow-x: auto; }
-.seatmap { width: max-content; margin: 0 auto; padding: 0 0.5rem; }
+.seatmap-card { padding: 1.75rem 1rem 1.5rem; min-width: 0; }
+/* The seat map scales to its container (container query units) instead of
+   scrolling. Every size below derives from --seat, which is the largest
+   size that lets the widest row (--cols seats) fit the available width. */
+.seatmap-scroll { container-type: inline-size; overflow: hidden; padding: 6px 0 2px; }
+.seatmap {
+  --gap: clamp(2px, 0.9cqw, 6px);
+  --label: clamp(12px, 3.2cqw, 22px);
+  --aisle: clamp(6px, 2.6cqw, 20px);
+  --seat: clamp(14px, calc((100cqw - 2 * var(--label) - var(--aisle) - (var(--cols) + 3) * var(--gap) - 8px) / var(--cols)), 34px);
+  width: max-content; max-width: 100%; margin: 0 auto;
+}
 .screen { text-align: center; margin-bottom: 2rem; color: var(--muted); font-size: 0.68rem; font-weight: 700; letter-spacing: 0.5em; }
 .screen-curve { height: 20px; border-top: 4px solid var(--accent); border-radius: 50% 50% 0 0 / 100% 100% 0 0; margin: 0 1.5rem 0.3rem; animation: screen-glow 3.5s ease-in-out infinite; }
 @keyframes screen-glow {
   0%, 100% { box-shadow: 0 -10px 30px -8px rgba(224, 41, 63, 0.5); opacity: 0.8; }
   50% { box-shadow: 0 -14px 44px -4px rgba(224, 41, 63, 0.85); opacity: 1; }
 }
-.seat-row { display: flex; align-items: center; gap: 6px; margin-bottom: 6px; animation: row-in 0.5s var(--ease-out) both; animation-delay: calc(var(--i, 0) * 40ms); }
+.seat-row { display: flex; align-items: center; justify-content: center; gap: var(--gap); margin-bottom: var(--gap); animation: row-in 0.5s var(--ease-out) both; animation-delay: calc(var(--i, 0) * 40ms); }
 @keyframes row-in { from { opacity: 0; transform: translateY(10px); } }
-.seat-slot { display: inline-flex; gap: 6px; }
-.row-label { width: 22px; text-align: center; color: var(--muted); font-size: 0.72rem; font-weight: 700; }
-.aisle { width: 20px; }
-.seat { width: 32px; height: 30px; border-radius: 9px 9px 5px 5px; border: 1px solid rgba(255, 255, 255, 0.22); background: rgba(255, 255, 255, 0.03); color: var(--muted); font: inherit; font-size: 0.68rem; font-weight: 700; cursor: pointer; padding: 0; transition: transform 0.15s var(--ease-out), background 0.15s, border-color 0.15s, color 0.15s; }
+.seat-slot { display: inline-flex; gap: var(--gap); }
+.row-label { flex: none; width: var(--label); text-align: center; color: var(--muted); font-size: clamp(0.58rem, calc(var(--seat) * 0.36), 0.72rem); font-weight: 700; }
+.aisle { width: var(--aisle); }
+.seat { flex: none; width: var(--seat); height: calc(var(--seat) * 0.92); border-radius: calc(var(--seat) * 0.28) calc(var(--seat) * 0.28) calc(var(--seat) * 0.16) calc(var(--seat) * 0.16); border: 1px solid rgba(255, 255, 255, 0.22); background: rgba(255, 255, 255, 0.03); color: var(--muted); font: inherit; font-size: calc(var(--seat) * 0.34); font-weight: 700; cursor: pointer; padding: 0; transition: transform 0.15s var(--ease-out), background 0.15s, border-color 0.15s, color 0.15s; }
 .seat-available:hover:not(:disabled) { border-color: var(--accent); color: var(--text); background: var(--accent-soft); transform: translateY(-3px); }
 .seat-selected { background: var(--accent); border-color: var(--accent-strong); color: var(--on-accent); box-shadow: 0 0 16px var(--accent-glow); animation: seat-pop 0.35s var(--ease-out); }
 @keyframes seat-pop { 0% { transform: scale(0.75); } 60% { transform: scale(1.15); } 100% { transform: scale(1); } }
 .seat-booked { background: #2c2c34; border-color: transparent; color: transparent; cursor: not-allowed; position: relative; }
-.seat-booked::after { content: '×'; position: absolute; inset: 0; display: grid; place-items: center; color: rgba(255, 255, 255, 0.35); font-size: 1rem; }
+.seat-booked::after { content: '×'; position: absolute; inset: 0; display: grid; place-items: center; color: rgba(255, 255, 255, 0.35); font-size: calc(var(--seat, 30px) * 0.5); }
 .seat-held { background: repeating-linear-gradient(45deg, rgba(240, 168, 104, 0.35) 0 5px, rgba(240, 168, 104, 0.08) 5px 10px); border-color: rgba(240, 168, 104, 0.55); color: transparent; cursor: not-allowed; }
 .seat:disabled { cursor: not-allowed; }
 .seat-flash { animation: flash 0.5s ease-in-out 4; border-color: var(--danger) !important; }
 @keyframes flash { 50% { box-shadow: 0 0 0 4px rgba(255, 122, 136, 0.6); } }
 .legend { display: flex; justify-content: center; flex-wrap: wrap; gap: 1.2rem; margin-top: 1.6rem; color: var(--muted); font-size: 0.8rem; }
 .legend-item { display: inline-flex; align-items: center; gap: 0.45rem; }
-.seat-mini { width: 18px; height: 16px; cursor: default; display: inline-block; animation: none; }
+.seat-mini { --seat: 18px; width: 18px; height: 16px; border-radius: 5px 5px 3px 3px; cursor: default; display: inline-block; animation: none; }
 .seat-mini.seat-booked::after { font-size: 0.72rem; }
 
 /* ---------- checkout ---------- */
@@ -392,24 +401,114 @@ input[aria-invalid='true'] { border-color: var(--danger); animation: shake 0.35s
 .modal-actions { display: flex; justify-content: flex-end; gap: 0.6rem; }
 
 /* ---------- responsive ---------- */
+/* Grids never force a horizontal scroll on narrow phones. */
+.show-grid { grid-template-columns: repeat(auto-fill, minmax(min(270px, 100%), 1fr)); }
+.theatre-tabs { grid-template-columns: repeat(auto-fit, minmax(min(250px, 100%), 1fr)); }
+
+/* Tablet and below: one column everywhere. */
 @media (max-width: 900px) {
   .booking-layout, .checkout-grid, .admin-grid { grid-template-columns: 1fr; }
-  .summary-card { position: static; }
+  /* The selection panel sticks to the bottom of the screen while you scroll
+     the seat map, so "Continue to checkout" is always in reach. */
+  /* ...as a slim one-line bar: selection on the left, button on the right. */
+  .summary-card {
+    position: sticky; top: auto; bottom: 0.5rem; z-index: 15;
+    display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; column-gap: 0.8rem;
+    padding: 0.7rem 0.8rem;
+    background: rgba(22, 22, 26, 0.94); backdrop-filter: blur(12px);
+    border-color: var(--border-strong);
+    box-shadow: 0 -8px 30px rgba(0, 0, 0, 0.6);
+  }
+  .summary-card > *:not(.btn-primary) { grid-column: 1; }
+  .summary-card h3, .summary-card .hint, .summary-card .btn-ghost { display: none; }
+  .summary-card > p.muted { margin: 0; font-size: 0.82rem; line-height: 1.35; }
+  .summary-card .chips { margin: 0; }
+  .summary-card .chip { font-size: 0.75rem; padding: 0.15rem 0.45rem; }
+  .summary-count { margin: 0.3rem 0 0; font-size: 0.75rem; }
+  .summary-card .btn-primary { grid-column: 2; grid-row: 1 / span 2; width: auto; margin: 0; padding: 0.7rem 1rem; }
+  .show-header { align-items: flex-start; }
+  .page-head-actions { width: 100%; }
+  .field.inline { min-width: 0; flex: 1; }
 }
-@media (max-width: 560px) {
-  .topbar-inner { flex-direction: column; align-items: stretch; gap: 0.5rem; }
-  .nav { justify-content: space-between; }
-  .hero { padding: 1.8rem 1.25rem 1.2rem; }
-  .marquee { margin: 1.2rem -1.25rem 0; }
-  .poster-md { width: 104px; font-size: 14px; }
-  .seat { width: 26px; height: 26px; font-size: 0.6rem; }
-  .seat-row, .seat-slot { gap: 4px; }
-  .booking-card { flex-wrap: wrap; }
+
+/* Phones */
+@media (max-width: 640px) {
+  .container { padding: 1.1rem 0.9rem 3rem; }
+  .topbar-inner { padding: 0.7rem 0.9rem; flex-wrap: wrap; row-gap: 0.4rem; }
+  .brand { font-size: 1.25rem; }
+  .brand img { width: 26px; height: 26px; }
+  .nav a { padding: 0.45rem 0.7rem; font-size: 0.82rem; }
+  .card { padding: 1.05rem; border-radius: 14px; }
+
+  .hero { padding: 1.6rem 1.1rem 1rem; border-radius: 18px; }
+  .hero-kicker span { font-size: 0.66rem; padding: 0.2rem 0.55rem; }
+  .marquee { margin: 1.1rem -1.1rem 0; }
+  .poster-sm { width: 92px; font-size: 12px; }
+  .section-title { margin-top: 1.8rem; }
+
+  .show-header-main { gap: 1rem; }
+  .poster-md { width: 96px; font-size: 13px; border-radius: 10px; }
+  .show-header h1 { font-size: 1.7rem; }
+  .pill { font-size: 0.75rem; padding: 0.3rem 0.65rem; }
+  .seatmap-card { padding: 1.2rem 0.5rem 1rem; }
+  .screen { margin-bottom: 1.2rem; }
+  .screen-curve { margin: 0 0.5rem 0.3rem; }
+  .legend { gap: 0.8rem 1rem; font-size: 0.75rem; margin-top: 1.1rem; }
+
+  .timer { padding: 0.75rem 1rem; }
+  .timer strong { font-size: 1.4rem; }
+  .summary-title { font-size: 1.3rem; }
+  .details { grid-template-columns: 78px 1fr; }
+
+  .ticket { padding: 1.3rem; }
+  .ticket::before, .ticket::after { display: none; }
+  .ticket-top h2 { font-size: 1.4rem; }
+  .ticket-actions { flex-direction: column; }
+
   .lookup { flex-direction: column; }
+  .booking-card { flex-wrap: wrap; align-items: flex-start; }
+  .booking-card .btn { width: 100%; }
+  .booking-card:hover { transform: none; }
+
+  .pin-card { padding: 1.8rem 1.1rem 1.3rem; }
+  .pin-inputs { gap: 0.55rem; }
+  .pin-input { width: 52px; height: 60px; font-size: 1.6rem; }
+
+  .modal-actions { flex-direction: column-reverse; }
+  .modal-actions .btn { width: 100%; }
+  .toasts { left: 0.75rem; right: 0.75rem; bottom: 0.75rem; max-width: none; }
+
+  /* Admin schedule: each row becomes a small card instead of a wide table. */
+  .table thead { display: none; }
+  .table, .table tbody, .table tr, .table td { display: block; width: 100%; }
+  .table tr { padding: 0.75rem 0; border-bottom: 1px solid var(--border); display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 0.35rem 0.75rem; }
+  .table td { border: 0; padding: 0; }
+  .table td[data-label='When'], .table td[data-label='Movie'] { grid-column: 1 / -1; }
+  .table td.num { text-align: left; }
+  .table td.num::before { content: attr(data-label); display: block; color: var(--muted); font-size: 0.66rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.08em; }
+  .table td[data-label='Status'] { grid-column: 1 / -1; }
+  .table tbody tr:hover { box-shadow: none; }
+}
+
+/* Very small phones */
+@media (max-width: 380px) {
+  .nav a { padding: 0.4rem 0.5rem; font-size: 0.78rem; }
+  .pin-input { width: 46px; height: 54px; }
+  .show-card { gap: 0.7rem; }
+  .poster-thumb { width: 64px; font-size: 9px; }
 }
 
 /* Respect users who ask the OS for less motion. */
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation-duration: 0.01ms !important; animation-iteration-count: 1 !important; transition-duration: 0.01ms !important; }
   .marquee-track { animation: none; }
+}
+
+/* Sticky selection bar polish: centre the hint, shorter button label on phones. */
+@media (max-width: 900px) {
+  .summary-card > p.muted { grid-row: 1 / span 2; align-self: center; }
+}
+@media (max-width: 640px) {
+  .hide-sm { display: none; }
+  .summary-card .btn-primary { padding: 0.7rem 1.1rem; }
 }

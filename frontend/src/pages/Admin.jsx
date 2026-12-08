@@ -170,20 +170,20 @@ export default function Admin({ onLock }) {
                 <tbody>
                   {shows.map((s) => (
                     <tr key={s.id} className={s.has_started ? 'row-muted' : ''}>
-                      <td>
+                      <td data-label="When">
                         {fmtDateTime(s.starts_at)}
                         <div className="muted small">{fmtDuration(s.duration_minutes)}</div>
                       </td>
-                      <td>
+                      <td data-label="Movie">
                         <Link to={`/shows/${s.id}`} className="table-movie">
                           <Poster title={s.movie_name} url={s.poster_url} size="mini" />
                           {s.movie_name}
                         </Link>
                       </td>
-                      <td className="num">{s.booked_seats}</td>
-                      <td className="num">{s.held_seats}</td>
-                      <td className="num">{s.available_seats}</td>
-                      <td>{showState(s)}</td>
+                      <td className="num" data-label="Booked">{s.booked_seats}</td>
+                      <td className="num" data-label="On hold">{s.held_seats}</td>
+                      <td className="num" data-label="Free">{s.available_seats}</td>
+                      <td data-label="Status">{showState(s)}</td>
                     </tr>
                   ))}
                 </tbody>

@@ -175,7 +175,7 @@ export default function ShowPage() {
             disabled={seats.length === 0 || closed || submitting}
             onClick={checkout}
           >
-            {submitting ? 'Holding seats…' : 'Continue to checkout'}
+            {submitting ? 'Holding seats…' : (<>Continue<span className="hide-sm"> to checkout</span></>)}
           </button>
           {seats.length > 0 && (
             <button className="btn btn-ghost btn-block" onClick={() => setSelected(new Map())} disabled={submitting}>
