@@ -29,19 +29,19 @@ var theatres = []theatreSeed{
 		name: "Grand Regal Cinema", location: "MG Road, Kochi",
 		rows: 10, perRow: 10, // A-J x 10, the example from the brief
 		slots:  []string{"10:00", "13:30", "17:00", "20:30"},
-		movies: []string{"Lokah Chapter 1: Chandra", "Hail Mary", "Thudarum", "L2: Empuraan"},
+		movies: []string{"Disco", "Hail Mary", "Mayan", "Padayaatra"},
 	},
 	{
 		name: "Starlight Talkies", location: "Thampanoor, Thiruvananthapuram",
 		rows: 8, perRow: 14,
 		slots:  []string{"11:15", "15:00", "19:00"},
-		movies: []string{"Bouma", "Mayan", "Hridayapoorvam"},
+		movies: []string{"Many Many Happy Returns", "Cosmic Samson", "Prempatta"},
 	},
 	{
 		name: "Little Picture House", location: "Beach Road, Kozhikode",
 		rows: 6, perRow: 8,
 		slots:  []string{"12:00", "18:30"},
-		movies: []string{"Rekhachithram", "Officer on Duty", "Alappuzha Gymkhana"},
+		movies: []string{"Hail Mary", "Prempatta", "Disco"},
 	},
 }
 

@@ -129,7 +129,7 @@ Being honest about the gaps:
 - **Per-show lock.** All holds for one show queue on the show row. For a theatre this is fine (each hold takes milliseconds). For a stadium-scale on-sale I would lock only the requested seat rows instead, or put a queue in front.
 - **Admin is minimal:** shows cannot be edited or deleted, and theatres/layouts cannot be created from the UI (seeded only). The admin also does not see who booked.
 - **No partial cancellation** (cancel 1 of 3 seats).
-- **Real posters are not bundled.** Official film posters are copyrighted, so the repo ships generated title artwork. Real images can be dropped into `frontend/public/posters/` or linked from Admin.
+- **Posters are static files** in `frontend/public/posters/` (official promotional posters, used for this demo only). They belong to the films' producers. A real product would load them from a licensed source or a CDN managed by the admin.
 - **Poster data is per show, not per movie** (see schema section). Renaming a movie or changing its poster means updating every show of it.
 - **The "5 minutes" in UI text is hard-coded.** If `HOLD_DURATION_SECONDS` is changed, the countdown (which uses the real expiry) is correct, but two help texts still say 5 minutes.
 - **Seat layout is a plain grid.** No gaps, wheelchair spaces or seat categories. The frontend just draws an aisle in the middle of wide rows.

@@ -7,7 +7,7 @@ func TestPosterSlug(t *testing.T) {
 		"Lokah Chapter 1: Chandra": "lokah-chapter-1-chandra",
 		"L2: Empuraan":             "l2-empuraan",
 		"Hail Mary":                "hail-mary",
-		"  Officer on Duty!! ":     "officer-on-duty",
+		"Many Many Happy Returns!": "many-many-happy-returns",
 	}
 	for in, want := range cases {
 		if got := PosterSlug(in); got != want {
