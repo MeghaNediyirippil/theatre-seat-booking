@@ -48,6 +48,7 @@ type Seat struct {
 type ShowInfo struct {
 	ID              int64     `json:"id"`
 	MovieName       string    `json:"movie_name"`
+	PosterURL       *string   `json:"poster_url"`
 	StartsAt        time.Time `json:"starts_at"`
 	EndsAt          time.Time `json:"ends_at"`
 	TheatreID       int64     `json:"theatre_id"`
@@ -362,7 +363,7 @@ SELECT b.id::text,
        CASE WHEN b.status = 'HELD' AND b.hold_expires_at <= now() THEN 'EXPIRED' ELSE b.status END,
        b.customer_name, b.customer_phone, b.hold_expires_at,
        b.created_at, b.confirmed_at, b.cancelled_at,
-       sh.id, sh.movie_name, sh.starts_at, sh.ends_at,
+       sh.id, sh.movie_name, sh.poster_url, sh.starts_at, sh.ends_at,
        t.id, t.name, t.location,
        COALESCE((
            SELECT json_agg(json_build_object(
@@ -380,7 +381,7 @@ func scanBooking(row pgx.CollectableRow) (Booking, error) {
 	var b Booking
 	err := row.Scan(&b.ID, &b.Status, &b.CustomerName, &b.CustomerPhone, &b.HoldExpiresAt,
 		&b.CreatedAt, &b.ConfirmedAt, &b.CancelledAt,
-		&b.Show.ID, &b.Show.MovieName, &b.Show.StartsAt, &b.Show.EndsAt,
+		&b.Show.ID, &b.Show.MovieName, &b.Show.PosterURL, &b.Show.StartsAt, &b.Show.EndsAt,
 		&b.Show.TheatreID, &b.Show.TheatreName, &b.Show.TheatreLocation,
 		&b.Seats, &b.ServerTime)
 	if err != nil {

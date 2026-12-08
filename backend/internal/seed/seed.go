@@ -6,6 +6,7 @@ import (
 	"context"
 	"fmt"
 	"log"
+	"strings"
 	"time"
 
 	"github.com/jackc/pgx/v5"
@@ -20,25 +21,44 @@ type theatreSeed struct {
 }
 
 // Three theatres with different layouts, as the brief asks.
+// New-release Malayalam films. Each one gets poster_url /posters/<slug>.jpg:
+// drop an image with that name into frontend/public/posters/ and it shows up;
+// until then the UI draws a generated poster from the title.
 var theatres = []theatreSeed{
 	{
-		name: "Grand Regal Cinema", location: "MG Road, Bengaluru",
+		name: "Grand Regal Cinema", location: "MG Road, Kochi",
 		rows: 10, perRow: 10, // A-J x 10, the example from the brief
 		slots:  []string{"10:00", "13:30", "17:00", "20:30"},
-		movies: []string{"The Last Monsoon", "Orbit of Echoes", "Paper Kites", "Midnight Lane"},
+		movies: []string{"Lokah Chapter 1: Chandra", "Hail Mary", "Thudarum", "L2: Empuraan"},
 	},
 	{
-		name: "Starlight Talkies", location: "Bandra West, Mumbai",
+		name: "Starlight Talkies", location: "Thampanoor, Thiruvananthapuram",
 		rows: 8, perRow: 14,
 		slots:  []string{"11:15", "15:00", "19:00"},
-		movies: []string{"Orbit of Echoes", "Saffron Skies", "The Quiet Harbour"},
+		movies: []string{"Bouma", "Mayan", "Hridayapoorvam"},
 	},
 	{
-		name: "Little Picture House", location: "Koramangala, Bengaluru",
+		name: "Little Picture House", location: "Beach Road, Kozhikode",
 		rows: 6, perRow: 8,
 		slots:  []string{"12:00", "18:30"},
-		movies: []string{"Paper Kites", "Letters to Nilgiri"},
+		movies: []string{"Rekhachithram", "Officer on Duty", "Alappuzha Gymkhana"},
 	},
+}
+
+// PosterSlug turns "Lokah Chapter 1: Chandra" into "lokah-chapter-1-chandra".
+func PosterSlug(title string) string {
+	var b strings.Builder
+	dash := false
+	for _, r := range strings.ToLower(title) {
+		if r >= 'a' && r <= 'z' || r >= '0' && r <= '9' {
+			b.WriteRune(r)
+			dash = false
+		} else if !dash && b.Len() > 0 {
+			b.WriteByte('-')
+			dash = true
+		}
+	}
+	return strings.TrimSuffix(b.String(), "-")
 }
 
 const (
@@ -118,10 +138,11 @@ func seedShows(ctx context.Context, tx pgx.Tx, loc *time.Location) error {
 				}
 				movie := t.movies[(i+day)%len(t.movies)]
 				tag, err := tx.Exec(ctx, `
-					INSERT INTO shows (theatre_id, movie_name, starts_at, ends_at, duration_minutes)
-					VALUES ($1, $2, $3, $4, $5)
+					INSERT INTO shows (theatre_id, movie_name, starts_at, ends_at, duration_minutes, poster_url)
+					VALUES ($1, $2, $3, $4, $5, $6)
 					ON CONFLICT DO NOTHING`,
-					theatreID, movie, start, start.Add(showDurationMin*time.Minute), showDurationMin)
+					theatreID, movie, start, start.Add(showDurationMin*time.Minute), showDurationMin,
+					"/posters/"+PosterSlug(movie)+".jpg")
 				if err != nil {
 					return err
 				}

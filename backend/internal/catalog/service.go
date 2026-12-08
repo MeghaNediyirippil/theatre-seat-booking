@@ -7,6 +7,7 @@ import (
 	"errors"
 	"fmt"
 	"net/http"
+	"net/url"
 	"strings"
 	"time"
 	"unicode/utf8"
@@ -38,6 +39,7 @@ type Show struct {
 	ID              int64     `json:"id"`
 	TheatreID       int64     `json:"theatre_id"`
 	MovieName       string    `json:"movie_name"`
+	PosterURL       *string   `json:"poster_url"`
 	StartsAt        time.Time `json:"starts_at"`
 	EndsAt          time.Time `json:"ends_at"`
 	DurationMinutes int       `json:"duration_minutes"`
@@ -163,6 +165,27 @@ type CreateShowInput struct {
 	MovieName       string `json:"movie_name"`
 	StartsAt        string `json:"starts_at"` // RFC 3339, e.g. 2026-12-24T18:30:00+05:30
 	DurationMinutes int    `json:"duration_minutes"`
+	PosterURL       string `json:"poster_url"` // optional; empty reuses the movie's last poster
+}
+
+// validatePosterURL accepts an http(s) URL or a site-relative path like
+// /posters/thudarum.jpg. Anything else (javascript:, data:, ...) is refused.
+func validatePosterURL(raw string) (*string, error) {
+	raw = strings.TrimSpace(raw)
+	if raw == "" {
+		return nil, nil
+	}
+	if len(raw) > 1000 {
+		return nil, apperr.Validation("Poster URL is too long.")
+	}
+	u, err := url.Parse(raw)
+	ok := err == nil &&
+		((u.Scheme == "http" || u.Scheme == "https") && u.Host != "" ||
+			u.Scheme == "" && u.Host == "" && strings.HasPrefix(raw, "/") && !strings.HasPrefix(raw, "//"))
+	if !ok {
+		return nil, apperr.Validation("Poster must be an http(s) URL or a path like /posters/movie.jpg.")
+	}
+	return &raw, nil
 }
 
 // CreateShow adds a show to a theatre. The database's exclusion constraint
@@ -188,16 +211,26 @@ func (s *Service) CreateShow(ctx context.Context, theatreID int64, in CreateShow
 	if startsAt.After(time.Now().AddDate(1, 0, 0)) {
 		return nil, apperr.Validation("A show can be scheduled at most one year ahead.")
 	}
+	poster, err := validatePosterURL(in.PosterURL)
+	if err != nil {
+		return nil, err
+	}
 	if _, err := s.GetTheatre(ctx, theatreID); err != nil {
 		return nil, err
 	}
 	endsAt := startsAt.Add(time.Duration(in.DurationMinutes) * time.Minute)
 
+	// No poster given: reuse the newest poster of a show with the same movie,
+	// so the admin pastes a poster once per movie, not once per show.
 	var id int64
 	err = s.pool.QueryRow(ctx, `
-		INSERT INTO shows (theatre_id, movie_name, starts_at, ends_at, duration_minutes)
-		VALUES ($1, $2, $3, $4, $5) RETURNING id`,
-		theatreID, movie, startsAt, endsAt, in.DurationMinutes).Scan(&id)
+		INSERT INTO shows (theatre_id, movie_name, starts_at, ends_at, duration_minutes, poster_url)
+		VALUES ($1, $2, $3, $4, $5, COALESCE($6, (
+			SELECT poster_url FROM shows
+			 WHERE lower(movie_name) = lower($2) AND poster_url IS NOT NULL
+			 ORDER BY created_at DESC LIMIT 1)))
+		RETURNING id`,
+		theatreID, movie, startsAt, endsAt, in.DurationMinutes, poster).Scan(&id)
 	var pgErr *pgconn.PgError
 	if errors.As(err, &pgErr) && pgErr.ConstraintName == "shows_no_overlap" {
 		return nil, s.overlapError(ctx, theatreID, startsAt, endsAt)
@@ -243,7 +276,7 @@ func scanTheatre(row pgx.CollectableRow) (Theatre, error) {
 }
 
 const showSelect = `
-SELECT sh.id, sh.theatre_id, sh.movie_name, sh.starts_at, sh.ends_at, sh.duration_minutes,
+SELECT sh.id, sh.theatre_id, sh.movie_name, sh.poster_url, sh.starts_at, sh.ends_at, sh.duration_minutes,
        (SELECT count(*) FROM seats WHERE theatre_id = sh.theatre_id),
        count(b.id) FILTER (WHERE b.status = 'CONFIRMED'),
        count(b.id) FILTER (WHERE b.status = 'HELD' AND b.hold_expires_at > now()),
@@ -254,7 +287,7 @@ SELECT sh.id, sh.theatre_id, sh.movie_name, sh.starts_at, sh.ends_at, sh.duratio
 
 func scanShow(row pgx.CollectableRow) (Show, error) {
 	var sh Show
-	err := row.Scan(&sh.ID, &sh.TheatreID, &sh.MovieName, &sh.StartsAt, &sh.EndsAt, &sh.DurationMinutes,
+	err := row.Scan(&sh.ID, &sh.TheatreID, &sh.MovieName, &sh.PosterURL, &sh.StartsAt, &sh.EndsAt, &sh.DurationMinutes,
 		&sh.TotalSeats, &sh.BookedSeats, &sh.HeldSeats, &sh.HasStarted)
 	sh.AvailableSeats = sh.TotalSeats - sh.BookedSeats - sh.HeldSeats
 	return sh, err
