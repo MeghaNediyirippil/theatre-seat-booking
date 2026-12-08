@@ -19,7 +19,7 @@ export default function App() {
         <div className="topbar-inner">
           <Link to="/" className="brand">
             <img src="/favicon.svg" alt="" width="30" height="30" />
-            <span>Marquee</span>
+            <span>Muvio</span>
           </Link>
           <nav className="nav">
             <NavLink to="/" end>
@@ -54,7 +54,7 @@ export default function App() {
       </main>
 
       <footer className="footer">
-        <span>Marquee</span>
+        <span>Muvio</span>
         <span className="muted">Malayalam new releases · Book in seconds</span>
       </footer>
     </div>

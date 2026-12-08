@@ -1,4 +1,4 @@
-# Marquee: Theatre Seat Booking
+# Muvio: Theatre Seat Booking
 
 A small full-stack app for booking theatre seats: browse theatres and shows, pick seats on a live seat map, hold them for 5 minutes while checking out, confirm, then look up or cancel bookings by phone number. An admin page creates shows.
 
